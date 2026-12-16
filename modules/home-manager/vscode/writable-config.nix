@@ -17,7 +17,7 @@
 
 let
   # Import settings modules
-  generalSettings = import ./settings.nix { inherit config; };
+  generalSettings = import ./settings.nix { inherit config lib; };
   copilotSettings = import ./copilot-settings.nix { };
   mcpSettings = import ./mcp.nix;
 

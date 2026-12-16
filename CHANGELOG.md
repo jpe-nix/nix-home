@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.65.0](https://github.com/jpe-nix/nix-home/compare/v1.64.5...v1.65.0) (2026-12-16)
+
+
+### Features
+
+* **vscode:** add opt-in Markdown preview default ([#878](https://github.com/jpe-nix/nix-home/issues/878)) ([c01e18d](https://github.com/jpe-nix/nix-home/commit/c01e18d3ded78b0b38643be9d5569d2b860e3e39))
+
 ## [1.64.5](https://github.com/dryvist/nix-home/compare/v1.64.4...v1.64.5) (2026-12-06)
 
 
