@@ -14,7 +14,7 @@
 #
 # Migrated from manual settings.json backup
 
-{ config, ... }:
+{ config, lib, ... }:
 
 let
   homeDir = config.home.homeDirectory;
@@ -126,4 +126,7 @@ in
   "workbench.colorTheme" = "GitHub Dark Default";
   # Open to an empty window: no Welcome page or restored editor on launch.
   "workbench.startupEditor" = "none";
+}
+// lib.optionalAttrs config.home-profile.features.vscode.markdownPreviewByDefault {
+  "workbench.editorAssociations"."*.md" = "vscode.markdown.preview.editor";
 }

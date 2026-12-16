@@ -13,6 +13,38 @@ let
   wiring = import ./checks-wiring.nix { inherit pkgs lib; };
 in
 {
+  vscode-markdown-preview =
+    let
+      profile =
+        overrides:
+        (lib.evalModules {
+          modules = [
+            ../modules/home-manager/profiles
+            overrides
+          ];
+        }).config;
+      defaultProfile = profile { };
+      serverProfile = profile { home-profile.preset = "server"; };
+      enabledProfile = profile { home-profile.features.vscode.markdownPreviewByDefault = true; };
+      settings =
+        config:
+        import ../modules/home-manager/vscode/settings.nix {
+          inherit lib;
+          config = config // {
+            home.homeDirectory = "/home/test-user";
+          };
+        };
+    in
+    assert !defaultProfile.home-profile.features.vscode.markdownPreviewByDefault;
+    assert !serverProfile.home-profile.features.vscode.markdownPreviewByDefault;
+    assert !(settings defaultProfile ? "workbench.editorAssociations");
+    assert !(settings serverProfile ? "workbench.editorAssociations");
+    assert
+      (settings enabledProfile)."workbench.editorAssociations" == {
+        "*.md" = "vscode.markdown.preview.editor";
+      };
+    pkgs.writeText "vscode-markdown-preview" "Markdown preview opt-in and editor association verified";
+
   git-signing =
     let
       gitConfig =

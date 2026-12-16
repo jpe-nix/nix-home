@@ -46,6 +46,7 @@ in
 
     features = {
       vscode.enable = mkFeature "VS Code editor and settings management";
+      vscode.markdownPreviewByDefault = lib.mkEnableOption "rendered Markdown previews by default in VS Code";
       documentSkills.enable = mkFeature "Claude document-skills runtime (docx/pptx npm deps + pandoc/poppler)";
       heavyPython.enable = mkFeature "the python314.withPackages document env (pandas/pillow/markitdown)";
       googleWorkspace.enable = mkFeature "Google Workspace CLIs (gmailctl, rclone, gdrive3)";
@@ -55,8 +56,8 @@ in
   };
 
   # Preset drives the per-feature defaults. `mkDefault` keeps these overridable
-  # by a consuming host. All features track the preset: on for workstation, off
-  # for server.
+  # by a consuming host. Feature enablement tracks the preset: on for workstation,
+  # off for server. Editor preferences remain opt-in for either preset.
   config.home-profile.features = {
     vscode.enable = lib.mkDefault workstation;
     documentSkills.enable = lib.mkDefault workstation;
