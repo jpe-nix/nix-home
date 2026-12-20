@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.65.1](https://github.com/jpe-nix/nix-home/compare/v1.65.0...v1.65.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **ci:** hold conflict-fix caller version ([#884](https://github.com/jpe-nix/nix-home/issues/884)) ([fbab6ff](https://github.com/jpe-nix/nix-home/commit/fbab6ffd4974cce677c5c99619a1a22ef9aea04a))
+
 ## [1.65.0](https://github.com/jpe-nix/nix-home/compare/v1.64.5...v1.65.0) (2026-12-16)
 
 
