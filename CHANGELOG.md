@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.65.2](https://github.com/jpe-nix/nix-home/compare/v1.65.1...v1.65.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **git:** keep synced branches free of force-pushes ([#887](https://github.com/jpe-nix/nix-home/issues/887)) ([3373fc2](https://github.com/jpe-nix/nix-home/commit/3373fc21c88797250cb7958a32a8dba94cd24329))
+
 ## [1.65.1](https://github.com/jpe-nix/nix-home/compare/v1.65.0...v1.65.1) (2026-12-20)
 
 
