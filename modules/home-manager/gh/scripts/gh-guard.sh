@@ -188,6 +188,16 @@ gql_is_text_free() {
   ! grep -qvxE "$TEXT_FREE_MUTATIONS" <<<"$calls"
 }
 
+# True when a pull request merge call sends only its method and the head commit.
+api_is_plain_merge() {
+  local f
+  [[ "$API_ENDPOINT" =~ ^/?repos/[^/]+/[^/]+/pulls/[0-9]+/merge$ ]] || return 1
+  [ -z "$API_INPUT" ] && [ "${#API_FIELDS[@]}" -gt 0 ] || return 1
+  for f in "${API_FIELDS[@]}"; do
+    [[ "${f#*:}" =~ ^(merge_method=(merge|squash|rebase)|sha=[0-9a-f]{40})$ ]] || return 1
+  done
+}
+
 # Every value a `gh api` call sends. With GQL_PROSE=1 on a graphql call, the
 # query contributes only its string literals (judged whole if it holds a block
 # string), so the judge sees prose, not syntax.
@@ -676,7 +686,7 @@ screen_identifiers "$CONTENT" "$REPO" "$VERB"
 
 # The judge reads prose: for a graphql mutation, its string literals and field
 # values, not its syntax. Stdin cannot be read twice, so a body from stdin is
-# judged whole. A text-free mutation (resolving a thread) skips the judge.
+# judged whole. A call without text (resolving a thread, a plain merge) skips the judge.
 PROSE="$CONTENT"
 if [ "${1:-}" = api ]; then
   api_parse "$@"
@@ -687,6 +697,8 @@ if [ "${1:-}" = api ]; then
       PROSE="$(GQL_PROSE=1 collect_content "$@" </dev/null)"
       [ -n "$PROSE" ] || PROSE="$CONTENT"
     fi
+  elif api_is_plain_merge; then
+    PROSE=""
   fi
 fi
 
