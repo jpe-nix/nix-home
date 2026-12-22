@@ -60,29 +60,30 @@
       # core.hooksPath intentionally NOT set globally. Setting it makes
       # `pre-commit install` (cachix/git-hooks.nix installationScript) refuse
       # to install per-repo hooks with "Cowardly refusing to install hooks
-      # with core.hooksPath set". Pre-commit-using repos rely on per-repo
-      # .git/hooks/ populated by their dev shell. Repos without a Nix dev
-      # shell still get template hooks via init.templateDir below.
+      # with core.hooksPath set". The hooks below work beside per-repo ones.
     };
 
-    # Repository initialization
-    init = {
-      inherit (userConfig.git) defaultBranch;
-      # Seed new clones/inits with template hooks via git's native template
-      # mechanism. Files in ~/.git-templates/hooks are copied into .git/hooks/
-      # on `git init`/`git clone`. Passive — doesn't override per-repo hooks.
-      templateDir = "${config.home.homeDirectory}/.git-templates";
-    };
+    init = { inherit (userConfig.git) defaultBranch; };
 
-    # Global commit-msg lint via git's config-based hooks: runs in every repo
-    # alongside per-repo .git/hooks, without core.hooksPath (see core above).
-    # The subject regex is the org ruleset's own copy (commitMessagePattern,
-    # see the tofu-github input in flake.nix); every other gitlint rule is
-    # ignored. gitlint skips merge, fixup and squash commits.
-    hook.commit-subject = {
-      event = "commit-msg";
-      command = "${pkgs.gitlint}/bin/gitlint --ignore T1,T2,T3,T4,T5,T6,T8,B1,B2,B3,B4,B5,B6,B7,B8 -c ${pkgs.lib.escapeShellArg "title-match-regex.regex=${commitMessagePattern}"} --msg-filename";
-    };
+    # Hooks from git's configuration run in every clone and worktree, without a
+    # setup step and without core.hooksPath (see core above).
+    #
+    # pre-commit and pre-push run the repo's .pre-commit-config.yaml. A clone
+    # with its own hook file for the event (`pre-commit install`) uses that one.
+    hook =
+      lib.genAttrs [ "pre-commit" "pre-push" ] (event: {
+        inherit event;
+        command = "test ! -e .pre-commit-config.yaml || test -e \"$(git rev-parse --git-path hooks/${event})\" || pre-commit hook-impl --config=.pre-commit-config.yaml --hook-type=${event} --hook-dir=/dev/null --";
+      })
+      // {
+        # The subject regex is the org ruleset's own copy (commitMessagePattern,
+        # see the tofu-github input in flake.nix); every other gitlint rule is
+        # ignored. gitlint skips merge, fixup and squash commits.
+        commit-subject = {
+          event = "commit-msg";
+          command = "${pkgs.gitlint}/bin/gitlint --ignore T1,T2,T3,T4,T5,T6,T8,B1,B2,B3,B4,B5,B6,B7,B8 -c ${pkgs.lib.escapeShellArg "title-match-regex.regex=${commitMessagePattern}"} --msg-filename";
+        };
+      };
 
     # Pull behavior - rebase keeps history linear when using plain git pull.
     pull.rebase = true;
