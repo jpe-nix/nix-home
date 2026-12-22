@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.66.0](https://github.com/jpe-nix/nix-home/compare/v1.65.3...v1.66.0) (2026-12-22)
+
+
+### Features
+
+* **git:** run pre-commit and pre-push from the Git configuration ([#891](https://github.com/jpe-nix/nix-home/issues/891)) ([0bc8147](https://github.com/jpe-nix/nix-home/commit/0bc8147276ca710653c11ee388ad87410dd6d58e))
+
 ## [1.65.3](https://github.com/jpe-nix/nix-home/compare/v1.65.2...v1.65.3) (2026-12-22)
 
 
