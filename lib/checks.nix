@@ -87,6 +87,8 @@ in
     assert sshGit.commit.gpgSign && sshGit.tag.gpgSign;
     pkgs.writeText "git-signing" "Git signing defaults and per-host overrides verified";
 
+  git-hooks = import ./checks-git-hooks.nix { inherit pkgs lib; };
+
   workspace-notes-contract =
     let
       workspaceConfig =
