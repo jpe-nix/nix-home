@@ -112,8 +112,6 @@
     # Git Town workflow defaults. No global main-branch: each repo sets its own
     # (develop on git-flow repos), so an unset repo fails instead of branching from main.
     git-town = {
-      sync-feature-strategy = "merge"; # A sync adds a commit, so an open PR is never force-pushed
-      sync-perennial-strategy = "ff-only";
       perennial-regex = "^(main|develop)$";
       sync-tags = false; # Sync would run `fetch --tags`, which rejects a moved floating tag
       ship-strategy = "api";
