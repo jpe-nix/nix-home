@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.65.3](https://github.com/jpe-nix/nix-home/compare/v1.65.2...v1.65.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* **gh-guard:** pass a pull request merge call that carries no text ([#888](https://github.com/jpe-nix/nix-home/issues/888)) ([b09f20c](https://github.com/jpe-nix/nix-home/commit/b09f20c056766ca131c9f66f8918250b2ecf4d3f))
+
 ## [1.65.2](https://github.com/jpe-nix/nix-home/compare/v1.65.1...v1.65.2) (2026-12-22)
 
 
