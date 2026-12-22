@@ -312,6 +312,11 @@ GH_REPO=dryvist/pub OPENBAO_GH_CLAIM='' GH_GUARD_JUDGE_URL=http://127.0.0.1:9/no
   check3 "graphql read needs no claim"    0 none api graphql -f query='query { viewer { login } }' -F prId=PR_kwDOabc123
 GH_REPO=dryvist/pub GH_GUARD_JUDGE_URL=http://127.0.0.1:9/nope GH_GUARD_JUDGE_TIMEOUT=1 \
   check3 "text-free mutation skips judge" 0 clean api graphql -f query="$GQL_RESOLVE"
+SHA=0123456789abcdef0123456789abcdef01234567
+GH_GUARD_JUDGE_URL=http://127.0.0.1:9/nope GH_GUARD_JUDGE_TIMEOUT=1 \
+  check3 "plain merge call skips judge"   0 clean api -X PUT repos/dryvist/pub/pulls/3/merge -f merge_method=squash -f sha="$SHA"
+GH_GUARD_JUDGE_URL=http://127.0.0.1:9/nope GH_GUARD_JUDGE_TIMEOUT=1 \
+  check3 "merge call with text is judged" 1 judge-unavailable api -X PUT repos/dryvist/pub/pulls/3/merge -f sha="$SHA" -f commit_message="$NARR"
 GH_REPO=dryvist/pub OPENBAO_GH_CLAIM='' \
   check3 "graphql mutation needs claim"   1 auth api graphql -f query="$GQL_RESOLVE"
 printf '%s\n' '{"query":"mutation { addComment(input:{}) { clientMutationId } }"}' >"$HERE/mut-input.json"
