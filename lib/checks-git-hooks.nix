@@ -1,0 +1,78 @@
+# A clone and a linked worktree refuse what the repo's checks refuse, and a
+# clone with its own hook files runs those checks once.
+{ pkgs, lib }:
+let
+  events = [
+    "pre-commit"
+    "pre-push"
+  ];
+  git = import ../modules/home-manager/git/config.nix {
+    inherit lib pkgs;
+    config = { };
+    commitMessagePattern = ".*";
+    userConfig = import ./user-defaults.nix;
+    gitAliases = { };
+  };
+  checks.repos = [
+    {
+      repo = "local";
+      hooks = map (event: {
+        id = event;
+        name = event;
+        language = "pygrep";
+        entry = "BAD-${event}";
+        files = "^file$";
+        stages = [ event ];
+      }) events;
+    }
+  ];
+in
+pkgs.runCommand "git-hooks"
+  {
+    nativeBuildInputs = [
+      pkgs.git
+      pkgs.pre-commit
+    ];
+  }
+  ''
+    export HOME=$PWD
+    cp ${
+      pkgs.writeText "gitconfig" (lib.generators.toGitINI { inherit (git.settings) hook; })
+    } .gitconfig
+    chmod +w .gitconfig
+    git config --global user.name test
+    git config --global user.email test@example.com
+
+    commit() { echo "$1 $((n += 1))" > file && git add file && git commit -m "feat: test" > "$HOME/log" 2>&1; }
+    push() { git push origin "HEAD:refs/heads/$1" > "$HOME/log" 2>&1; }
+    refuses() {
+      if "$@"; then echo "accepted: $*"; exit 1; fi
+      cat "$HOME/log"
+      test "$(grep -c '^pre-.*Failed' "$HOME/log")" = 1
+    }
+
+    git init -q --bare remote.git
+    git init -q clone && cd clone
+    git remote add origin ../remote.git
+    commit BAD-pre-commit
+
+    cp ${pkgs.writeText "checks" (builtins.toJSON checks)} .pre-commit-config.yaml
+    git add .pre-commit-config.yaml
+    refuses commit BAD-pre-commit
+    commit BAD-pre-push
+    refuses push new
+    commit fixed
+    push new
+    git push -q origin --delete new
+
+    git worktree add -q --detach ../linked && cd ../linked
+    refuses commit BAD-pre-commit
+    commit BAD-pre-push
+    refuses push linked
+
+    pre-commit install ${lib.concatMapStringsSep " " (event: "--hook-type ${event}") events}
+    refuses commit BAD-pre-commit
+    commit BAD-pre-push
+    refuses push linked
+    touch $out
+  ''

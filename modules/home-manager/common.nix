@@ -34,9 +34,6 @@ let
   # Git aliases
   gitAliases = import ./git/aliases.nix;
 
-  # Git hooks
-  gitHooks = import ./git/hooks.nix { inherit config pkgs; };
-
   # Git configuration
   gitConfig = import ./git/config.nix {
     inherit
@@ -95,7 +92,6 @@ in
       npmFiles
       // awsConfig.files
       // linterFiles
-      // gitHooks
       // gitMergeDrivers
       // lib.optionalAttrs pkgs.stdenv.isDarwin {
         ".local/bin/d-r" = {
