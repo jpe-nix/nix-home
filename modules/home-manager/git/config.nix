@@ -112,8 +112,6 @@
     # Git Town workflow defaults. No global main-branch: each repo sets its own
     # (develop on git-flow repos), so an unset repo fails instead of branching from main.
     git-town = {
-      sync-feature-strategy = "rebase";
-      sync-perennial-strategy = "rebase";
       perennial-regex = "^(main|develop)$";
       sync-tags = false; # Sync would run `fetch --tags`, which rejects a moved floating tag
       ship-strategy = "api";
@@ -149,7 +147,12 @@
     help.autocorrect = 10; # Auto-correct typos after 1 second
     status.showStash = true; # Show stash count in git status
     log.date = "iso"; # Use ISO date format in logs
-    branch.sort = "-committerdate"; # Sort branches by recent commits
+    branch = {
+      sort = "-committerdate"; # Sort branches by recent commits
+      # Track the start point only when it has the branch's own name, so Git Town never
+      # takes origin/develop for a feature branch's own remote branch.
+      autoSetupMerge = "simple";
+    };
 
     # Git aliases - see git-aliases.nix for full list
     alias = gitAliases;
