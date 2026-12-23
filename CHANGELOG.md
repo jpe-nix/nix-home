@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.68.0](https://github.com/jpe-nix/nix-home/compare/v1.67.0...v1.68.0) (2026-12-23)
+
+
+### Features
+
+* **git:** run the shared checks in every clone of our repositories ([#904](https://github.com/jpe-nix/nix-home/issues/904)) ([1895e8d](https://github.com/jpe-nix/nix-home/commit/1895e8d8708fe0306da10bdcc8555a7ef6cd2a9e))
+
 ## [1.67.0](https://github.com/jpe-nix/nix-home/compare/v1.66.0...v1.67.0) (2026-12-23)
 
 
