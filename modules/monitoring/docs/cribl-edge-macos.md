@@ -108,8 +108,8 @@ As of Cribl Edge 4.16.0+, macOS Edge is **generally available** (no longer Previ
 
 Each pack's README lists its Sources and covers installation:
 
-- [Mac Pack](https://github.com/jpe-cribl/cc-edge-the-mac-pack-io): macOS logs and
-  system metrics, with native Sources only
+- [Mac Pack](https://github.com/jpe-cribl/cc-edge-the-mac-pack-io): macOS Unified Logs and
+  log files, with native Sources only
 - [Mac Pack Power extension](https://github.com/jpe-cribl/cc-edge-macos-power-thermal-io):
   battery health and thermal pressure, with Exec Sources
 - [Mac Pack GPU extension](https://github.com/vct-cribl/cc-edge-the-mac-pack-gpu-io): GPU, power,
