@@ -52,17 +52,6 @@
       url = "github:JacobPEvans/tofu-github?ref=v1";
       flake = false;
     };
-
-    # Source-only: the check files under precommit/ that CI runs too, one
-    # level for every repository and one for Ansible.
-    jacobpevans-github = {
-      url = "github:JacobPEvans/.github?ref=v1";
-      flake = false;
-    };
-    jpe-ansible-github = {
-      url = "github:jpe-ansible/.github?ref=v0";
-      flake = false;
-    };
   };
 
   outputs =
@@ -75,8 +64,6 @@
       homelab-contracts,
       nix-ai,
       tofu-github,
-      jacobpevans-github,
-      jpe-ansible-github,
       ...
     }:
     let
@@ -116,10 +103,6 @@
           # Conventional Commits subject regex: the org rulesets' single copy,
           # read by the global commit-msg hook (modules/home-manager/git).
           commitMessagePattern = nixpkgs.lib.fileContents "${tofu-github}/config/commit-message-pattern.txt";
-          sharedChecks = {
-            shared = jacobpevans-github;
-            ansible = jpe-ansible-github;
-          };
           # The one committed router capability alias list nix-ai owns
           # (modules/litellm-local/aliases.nix) — see the `nix-ai` input
           # comment above for why this is a direct file import rather than a

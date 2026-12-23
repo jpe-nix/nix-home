@@ -61,40 +61,6 @@
         "type": "github"
       }
     },
-    "jacobpevans-github": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1798028464,
-        "narHash": "sha256-ol+zO8Vhpc2Nfz2D77D680SGaqOW3lalaonSemr36Qc=",
-        "owner": "JacobPEvans",
-        "repo": ".github",
-        "rev": "fb5a8db728f3dd0a9b81ad6bafde24cc5df5711f",
-        "type": "github"
-      },
-      "original": {
-        "owner": "JacobPEvans",
-        "ref": "v1",
-        "repo": ".github",
-        "type": "github"
-      }
-    },
-    "jpe-ansible-github": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797959949,
-        "narHash": "sha256-8Mbj+dZkMSuGCHfT8pGgA2iSNBJRW+mqKjqP+YMbXVs=",
-        "owner": "jpe-ansible",
-        "repo": ".github",
-        "rev": "0647889441a8022dcb96e70dbe4314b0914d523f",
-        "type": "github"
-      },
-      "original": {
-        "owner": "jpe-ansible",
-        "ref": "v0",
-        "repo": ".github",
-        "type": "github"
-      }
-    },
     "nix-ai": {
       "flake": false,
       "locked": {
@@ -165,8 +131,6 @@
       "inputs": {
         "home-manager": "home-manager",
         "homelab-contracts": "homelab-contracts",
-        "jacobpevans-github": "jacobpevans-github",
-        "jpe-ansible-github": "jpe-ansible-github",
         "nix-ai": "nix-ai",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
