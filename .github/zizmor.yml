@@ -31,7 +31,6 @@ rules:
       - code-simplifier.yml
       - dispatch-lock-updates.yml
       - issue-auto-resolve.yml
-      - issue-backlog-sweep.yml
       - issue-hygiene.yml
       - issue-sweeper.yml
       - next-steps.yml
