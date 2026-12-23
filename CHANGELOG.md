@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.67.0](https://github.com/jpe-nix/nix-home/compare/v1.66.0...v1.67.0) (2026-12-23)
+
+
+### Features
+
+* **agent:** qwen-code-local run j-868428dba55a3e1a ([5e3cf85](https://github.com/jpe-nix/nix-home/commit/5e3cf854676dc3b41dc0cc07182c44a12158890c))
+* **git:** ignore per-machine claude plugin rule files ([#901](https://github.com/jpe-nix/nix-home/issues/901)) ([5e3cf85](https://github.com/jpe-nix/nix-home/commit/5e3cf854676dc3b41dc0cc07182c44a12158890c))
+
 ## [1.66.0](https://github.com/jpe-nix/nix-home/compare/v1.65.3...v1.66.0) (2026-12-22)
 
 
