@@ -7,6 +7,7 @@
   lib,
   pkgs,
   commitMessagePattern,
+  sharedChecks,
   userConfig,
   gitAliases,
 }:
@@ -44,7 +45,67 @@
       condition = "gitdir:~/orca/";
       contents.hook.commit-subject.enabled = false;
     }
-  ];
+  ]
+  # The checks our repositories share, from the files their CI runs. Git picks a
+  # repository by its remote, so foreign and throw-away repositories have none.
+  ++
+    lib.concatMap
+      (
+        {
+          name,
+          events,
+          repos,
+        }:
+        let
+          source = sharedChecks.${name};
+        in
+        lib.mapCartesianProduct
+          (
+            { host, repo }:
+            {
+              condition = "hasconfig:remote.*.url:${host}${repo}";
+              contents.hook = lib.listToAttrs (
+                map (
+                  event:
+                  lib.nameValuePair "${name}-${event}" {
+                    inherit event;
+                    command = "SHARED_CHECKS=${source} pre-commit hook-impl --config=${source}/precommit/${name}.yaml --hook-type=${event} --hook-dir=/dev/null --";
+                  }
+                ) events
+              );
+            }
+          )
+          {
+            host = [
+              "https://github.com/"
+              "git@github.com:"
+            ];
+            repo = repos;
+          }
+      )
+      [
+        {
+          name = "shared";
+          events = [
+            "pre-commit"
+            "pre-push"
+          ];
+          repos = [
+            "JacobPEvans/**"
+            "JacobPEvans-ai/**"
+            "dryvist/**"
+            "jpe-*/**"
+          ];
+        }
+        {
+          name = "ansible";
+          events = [ "pre-push" ];
+          repos = [
+            "dryvist/ansible-*"
+            "jpe-ansible/**"
+          ];
+        }
+      ];
 
   # All git settings (new unified syntax)
   settings = {

@@ -1,5 +1,6 @@
 # A clone and a linked worktree refuse what the repo's checks refuse, and a
-# clone with its own hook files runs those checks once.
+# clone with its own hook files runs those checks once. A repository with one of
+# our remotes also refuses what the shared checks refuse.
 { pkgs, lib }:
 let
   events = [
@@ -10,22 +11,43 @@ let
     inherit lib pkgs;
     config = { };
     commitMessagePattern = ".*";
+    sharedChecks = {
+      shared = pkgs.writeTextDir "precommit/shared.yaml" (builtins.toJSON (checksFor "shared-"));
+      ansible = pkgs.writeTextDir "precommit/ansible.yaml" (builtins.toJSON (checksFor "ansible-"));
+    };
     userConfig = import ./user-defaults.nix;
     gitAliases = { };
   };
-  checks.repos = [
+  checksFor = prefix: {
+    repos = [
+      {
+        repo = "local";
+        hooks = map (event: {
+          id = event;
+          name = "${prefix}${event}";
+          language = "pygrep";
+          entry = "BAD-${prefix}${event}";
+          files = "^file$";
+          stages = [ event ];
+        }) events;
+      }
+    ];
+  };
+  gitconfig = lib.generators.toGitINI (
     {
-      repo = "local";
-      hooks = map (event: {
-        id = event;
-        name = event;
-        language = "pygrep";
-        entry = "BAD-${event}";
-        files = "^file$";
-        stages = [ event ];
-      }) events;
+      inherit (git.settings) hook;
     }
-  ];
+    // {
+      includeIf = lib.listToAttrs (
+        map (
+          include:
+          lib.nameValuePair include.condition {
+            path = "${pkgs.writeText "include" (lib.generators.toGitINI include.contents)}";
+          }
+        ) git.includes
+      );
+    }
+  );
 in
 pkgs.runCommand "git-hooks"
   {
@@ -36,9 +58,7 @@ pkgs.runCommand "git-hooks"
   }
   ''
     export HOME=$PWD
-    cp ${
-      pkgs.writeText "gitconfig" (lib.generators.toGitINI { inherit (git.settings) hook; })
-    } .gitconfig
+    cp ${pkgs.writeText "gitconfig" gitconfig} .gitconfig
     chmod +w .gitconfig
     git config --global user.name test
     git config --global user.email test@example.com
@@ -48,7 +68,7 @@ pkgs.runCommand "git-hooks"
     refuses() {
       if "$@"; then echo "accepted: $*"; exit 1; fi
       cat "$HOME/log"
-      test "$(grep -c '^pre-.*Failed' "$HOME/log")" = 1
+      test "$(grep -c 'pre-.*Failed' "$HOME/log")" = 1
     }
 
     git init -q --bare remote.git
@@ -56,7 +76,7 @@ pkgs.runCommand "git-hooks"
     git remote add origin ../remote.git
     commit BAD-pre-commit
 
-    cp ${pkgs.writeText "checks" (builtins.toJSON checks)} .pre-commit-config.yaml
+    cp ${pkgs.writeText "checks" (builtins.toJSON (checksFor ""))} .pre-commit-config.yaml
     git add .pre-commit-config.yaml
     refuses commit BAD-pre-commit
     commit BAD-pre-push
@@ -74,5 +94,18 @@ pkgs.runCommand "git-hooks"
     refuses commit BAD-pre-commit
     commit BAD-pre-push
     refuses push linked
+
+    commit BAD-shared-pre-commit
+    git remote add github https://github.com/jpe-nix/example.git
+    refuses commit BAD-shared-pre-commit
+    commit BAD-ansible-pre-push
+    push plain
+    commit BAD-shared-pre-push
+    refuses push shared
+    commit BAD-pre-push
+    refuses push own
+    git remote set-url github git@github.com:jpe-ansible/example.git
+    commit BAD-ansible-pre-push
+    refuses push ansible
     touch $out
   ''
