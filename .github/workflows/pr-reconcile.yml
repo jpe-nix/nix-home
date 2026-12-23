@@ -27,7 +27,7 @@ jobs:
   reconcile:
     permissions:
       contents: read
-    uses: JacobPEvans/.github-ai/.github/workflows/pr-reconcile.yml@v2
+    uses: JacobPEvans/.github-ai/.github/workflows/pr-reconcile.yml@v4
     secrets:
       GH_APP_CLAUDE_BOT_PRIVATE_KEY: ${{ secrets.GH_APP_CLAUDE_BOT_PRIVATE_KEY }}
     with:
