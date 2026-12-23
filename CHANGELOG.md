@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.69.0](https://github.com/jpe-nix/nix-home/compare/v1.68.0...v1.69.0) (2026-12-23)
+
+
+### Features
+
+* **git:** read the shared checks at the tag that CI uses ([#907](https://github.com/jpe-nix/nix-home/issues/907)) ([1b7e465](https://github.com/jpe-nix/nix-home/commit/1b7e465574325b2bdc8153ac23c91e9a1e38fa38))
+
 ## [1.68.0](https://github.com/jpe-nix/nix-home/compare/v1.67.0...v1.68.0) (2026-12-23)
 
 
