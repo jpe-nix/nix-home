@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.70.0](https://github.com/jpe-nix/nix-home/compare/v1.69.0...v1.70.0) (2026-12-23)
+
+
+### Features
+
+* **git:** run the shared OpenTofu checks before a push ([#910](https://github.com/jpe-nix/nix-home/issues/910)) ([6f6bf50](https://github.com/jpe-nix/nix-home/commit/6f6bf507fba99e8b4ba19d81a0ac46e22c0f30cf))
+
 ## [1.69.0](https://github.com/jpe-nix/nix-home/compare/v1.68.0...v1.69.0) (2026-12-23)
 
 
