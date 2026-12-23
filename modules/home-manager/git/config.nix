@@ -18,10 +18,12 @@
   # `.worktrees/` is where a linked worktree belongs. The per-tool paths below
   # are written by tools that hardcode their own location and offer no setting
   # to move it. `.omo/` is per-session runtime state from the omo agent.
+  # `.claude/*.local.md` holds per-machine plugin rules that must not be committed.
   ignores = [
     ".worktrees/"
     ".omo/"
     ".claude/worktrees/"
+    ".claude/*.local.md"
     ".claude-wt/"
     ".gemini/worktrees/"
     ".gemini/antigravity-cli/worktrees/"
