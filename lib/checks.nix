@@ -63,6 +63,7 @@ in
                 programs.git = import ../modules/home-manager/git/config.nix {
                   inherit config lib pkgs;
                   commitMessagePattern = ".*";
+                  sharedChecks = lib.genAttrs [ "shared" "ansible" ] (_: "/nonexistent");
                   userConfig = (import ./user-defaults.nix) // {
                     gpg.signingKey = "test-gpg-key";
                   };
