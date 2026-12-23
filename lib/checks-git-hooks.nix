@@ -11,10 +11,6 @@ let
     inherit lib pkgs;
     config = { };
     commitMessagePattern = ".*";
-    sharedChecks = {
-      shared = pkgs.writeTextDir "precommit/shared.yaml" (builtins.toJSON (checksFor "shared-"));
-      ansible = pkgs.writeTextDir "precommit/ansible.yaml" (builtins.toJSON (checksFor "ansible-"));
-    };
     userConfig = import ./user-defaults.nix;
     gitAliases = { };
   };
@@ -33,6 +29,17 @@ let
       }
     ];
   };
+  # Stands in for the fetch of the shared files, because a build has no network.
+  nix = pkgs.writeShellScriptBin "nix" "test ! -e \"$HOME/offline\" && echo ${
+    pkgs.linkFarm "shared-checks" (
+      lib.genAttrs' [ "shared" "ansible" ] (
+        name:
+        lib.nameValuePair "precommit/${name}.yaml" (
+          pkgs.writeText name (builtins.toJSON (checksFor "${name}-"))
+        )
+      )
+    )
+  }";
   gitconfig = lib.generators.toGitINI (
     {
       inherit (git.settings) hook;
@@ -54,6 +61,7 @@ pkgs.runCommand "git-hooks"
     nativeBuildInputs = [
       pkgs.git
       pkgs.pre-commit
+      nix
     ];
   }
   ''
@@ -107,5 +115,9 @@ pkgs.runCommand "git-hooks"
     git remote set-url github git@github.com:jpe-ansible/example.git
     commit BAD-ansible-pre-push
     refuses push ansible
+
+    touch "$HOME/offline"
+    if commit offline; then echo "accepted without the shared checks"; exit 1; fi
+    grep '^Refused: the checks that CI runs could not be fetched' "$HOME/log"
     touch $out
   ''

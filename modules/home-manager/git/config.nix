@@ -7,7 +7,6 @@
   lib,
   pkgs,
   commitMessagePattern,
-  sharedChecks,
   userConfig,
   gitAliases,
 }:
@@ -46,19 +45,19 @@
       contents.hook.commit-subject.enabled = false;
     }
   ]
-  # The checks our repositories share, from the files their CI runs. Git picks a
-  # repository by its remote, so foreign and throw-away repositories have none.
+  # The checks our repositories share, from the files their CI runs, at the same
+  # major tag. Nix keeps the answer for an hour and uses the last one offline.
+  # Git picks a repository by its remote, so foreign and throw-away repositories
+  # have none.
   ++
     lib.concatMap
       (
         {
           name,
+          source,
           events,
           repos,
         }:
-        let
-          source = sharedChecks.${name};
-        in
         lib.mapCartesianProduct
           (
             { host, repo }:
@@ -69,7 +68,7 @@
                   event:
                   lib.nameValuePair "${name}-${event}" {
                     inherit event;
-                    command = "SHARED_CHECKS=${source} pre-commit hook-impl --config=${source}/precommit/${name}.yaml --hook-type=${event} --hook-dir=/dev/null --";
+                    command = "SHARED_CHECKS=$(nix eval --impure --raw --expr '(builtins.fetchTree \"${source}\").outPath' </dev/null) || { echo 'Refused: the checks that CI runs could not be fetched from ${source}, and no earlier copy is here. Connect to the network and try again.' >&2; exit 1; }; export SHARED_CHECKS; pre-commit hook-impl --config=\"$SHARED_CHECKS/precommit/${name}.yaml\" --hook-type=${event} --hook-dir=/dev/null --";
                   }
                 ) events
               );
@@ -86,6 +85,7 @@
       [
         {
           name = "shared";
+          source = "github:JacobPEvans/.github/v1";
           events = [
             "pre-commit"
             "pre-push"
@@ -99,6 +99,7 @@
         }
         {
           name = "ansible";
+          source = "github:jpe-ansible/.github/v0";
           events = [ "pre-push" ];
           repos = [
             "dryvist/ansible-*"

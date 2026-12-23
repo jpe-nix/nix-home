@@ -12,7 +12,6 @@
   userConfig ? import ../../lib/user-defaults.nix,
   homelabContracts,
   commitMessagePattern,
-  sharedChecks,
   litellmLocalDefaults,
   ...
 }:
@@ -42,7 +41,6 @@ let
       lib
       pkgs
       commitMessagePattern
-      sharedChecks
       userConfig
       gitAliases
       ;
