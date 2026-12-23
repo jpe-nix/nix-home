@@ -106,6 +106,17 @@
             "jpe-ansible/**"
           ];
         }
+        {
+          name = "opentofu";
+          source = "github:JacobPEvans/.github/v1";
+          events = [ "pre-push" ];
+          repos = [
+            "JacobPEvans/tofu-*"
+            "dryvist/tofu-*"
+            "jpe-*/tf-*"
+            "jpe-*/tofu-*"
+          ];
+        }
       ];
 
   # All git settings (new unified syntax)

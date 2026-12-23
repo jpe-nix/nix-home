@@ -32,7 +32,7 @@ let
   # Stands in for the fetch of the shared files, because a build has no network.
   nix = pkgs.writeShellScriptBin "nix" "test ! -e \"$HOME/offline\" && echo ${
     pkgs.linkFarm "shared-checks" (
-      lib.genAttrs' [ "shared" "ansible" ] (
+      lib.genAttrs' [ "shared" "ansible" "opentofu" ] (
         name:
         lib.nameValuePair "precommit/${name}.yaml" (
           pkgs.writeText name (builtins.toJSON (checksFor "${name}-"))
@@ -115,6 +115,9 @@ pkgs.runCommand "git-hooks"
     git remote set-url github git@github.com:jpe-ansible/example.git
     commit BAD-ansible-pre-push
     refuses push ansible
+    git remote set-url github https://github.com/jpe-opentofu/tf-example.git
+    commit BAD-opentofu-pre-push
+    refuses push opentofu
 
     touch "$HOME/offline"
     if commit offline; then echo "accepted without the shared checks"; exit 1; fi
