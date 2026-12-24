@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.71.1](https://github.com/jpe-nix/nix-home/compare/v1.71.0...v1.71.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **darwin:** remove the unused LangGraph CLI package ([#917](https://github.com/jpe-nix/nix-home/issues/917)) ([36826af](https://github.com/jpe-nix/nix-home/commit/36826afe321f55624d02dbbef69bc58e20463367))
+
 ## [1.71.0](https://github.com/jpe-nix/nix-home/compare/v1.70.0...v1.71.0) (2026-12-24)
 
 
