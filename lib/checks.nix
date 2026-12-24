@@ -122,6 +122,13 @@ in
       defaultWorkspace.home.sessionVariables.DICTATION_NOTES_DIR
       == "/home/test-user/obsidian/dictation-notes";
     assert overriddenWorkspace.home.sessionVariables.DICTATION_NOTES_DIR == "/home/test-user/captures";
+    assert
+      defaultWorkspace.home.sessionVariables.BUN_INSTALL_CACHE_DIR
+      == "${defaultWorkspace.workspace.gitHome}/.cache/bun";
+    assert
+      defaultWorkspace.home.sessionVariables.TF_PLUGIN_CACHE_DIR
+      == "${defaultWorkspace.xdg.cacheHome}/opentofu/plugins";
+    assert defaultWorkspace.xdg.cacheFile ? "opentofu/plugins/.keep";
     assert disabledWorkspace.workspace.notes.dictationNotesDirectory == null;
     assert !(builtins.hasAttr "DICTATION_NOTES_DIR" disabledWorkspace.home.sessionVariables);
     pkgs.writeText "workspace-notes-contract" "Dictation notes option and session variable verified";
