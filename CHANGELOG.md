@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.71.0](https://github.com/jpe-nix/nix-home/compare/v1.70.0...v1.71.0) (2026-12-24)
+
+
+### Features
+
+* **ci:** remove the unused agent jobs ([#913](https://github.com/jpe-nix/nix-home/issues/913)) ([1ee6620](https://github.com/jpe-nix/nix-home/commit/1ee6620bae0a61d5f51b1541e12275786f88cdce))
+
 ## [1.70.0](https://github.com/jpe-nix/nix-home/compare/v1.69.0...v1.70.0) (2026-12-23)
 
 
