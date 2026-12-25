@@ -144,7 +144,11 @@ if [[ -f ${FETCH_LOG}.spawn-children ]]; then
   printf '%s\n' "$!" >>"${FETCH_LOG}.pids"
 fi
 EOF
-chmod +x "$fetch_bin/ghq" "$fetch_bin/git"
+printf '#!%s\n' "$BASH" >"$fetch_bin/agent-skill-groups"
+cat >>"$fetch_bin/agent-skill-groups" <<'EOF'
+printf '%s\n' "$*" >>"${FETCH_LOG}.links"
+EOF
+chmod +x "$fetch_bin/ghq" "$fetch_bin/git" "$fetch_bin/agent-skill-groups"
 export FETCH_EXPECTED_ROOT=$fetch_workspace FETCH_REPO_A=$fetch_repo_a FETCH_REPO_B=$fetch_repo_b
 export FETCH_WORKTREE=$fetch_worktree FETCH_LOG=$fetch_log PATH=$fetch_bin:$PATH
 
@@ -177,6 +181,13 @@ if [[ $actual == "$expected" ]]; then
   echo "ok   workspace envrc: each fetch disables automatic maintenance and skips .worktrees"
 else
   echo "FAIL workspace envrc: nested fetch list did not match"
+  fail=1
+fi
+# The links finish before the first fetch starts.
+if [[ $(LC_ALL=C sort "$fetch_log.links") == "link $fetch_repo_a"$'\n'"link $fetch_repo_b" ]]; then
+  echo "ok   workspace envrc: links the skill groups of each repository"
+else
+  echo "FAIL workspace envrc: skill group links did not match"
   fail=1
 fi
 
