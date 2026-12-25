@@ -65,10 +65,18 @@ in
       GIT_HOME_PUBLIC = cfg.gitHomePublic;
       GIT_HOME_PRIVATE = cfg.gitHomePrivate;
       NOTES_HOME = cfg.notes.obsidianHome;
+      # Worktrees share downloaded packages instead of holding a copy each.
+      # OpenTofu links its providers. Bun clones files without using space, but
+      # only from a cache on the volume of the workspace.
+      TF_PLUGIN_CACHE_DIR = "${config.xdg.cacheHome}/opentofu/plugins";
+      BUN_INSTALL_CACHE_DIR = "${cfg.gitHome}/.cache/bun";
     }
     // lib.optionalAttrs (cfg.notes.dictationNotesDirectory != null) {
       DICTATION_NOTES_DIR = cfg.notes.dictationNotesDirectory;
     };
+
+    # OpenTofu refuses a cache directory that does not exist.
+    xdg.cacheFile."opentofu/plugins/.keep".text = "";
 
     # The one definition of a grouping directory's .envrc (see the file's header).
     xdg.configFile."direnv/workspace.envrc".source = ./direnv/workspace.envrc;
