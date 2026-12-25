@@ -50,10 +50,10 @@ let
     ];
     runtimeEnv = {
       GH_GUARD_DENYLIST_DEFAULT = cfg.identifierFile;
-      GH_GUARD_TITLE_PATTERN = commitMessagePattern;
     };
     text =
-      judgeExports
+      "export GH_GUARD_TITLE_PATTERN=${lib.escapeShellArg commitMessagePattern}\n"
+      + judgeExports
       + builtins.replaceStrings [ "/etc/profiles/per-user/jevans/bin/gh" ] [ "${pkgs.gh}/bin/gh" ] (
         builtins.readFile ./scripts/gh-guard.sh
       );
