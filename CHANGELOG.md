@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.72.0](https://github.com/jpe-nix/nix-home/compare/v1.71.1...v1.72.0) (2026-12-25)
+
+
+### Features
+
+* **workspace:** share downloaded packages between worktrees ([#916](https://github.com/jpe-nix/nix-home/issues/916)) ([9e0bc8b](https://github.com/jpe-nix/nix-home/commit/9e0bc8b4587c16ce0ed88503537c5f11740d8a28))
+
 ## [1.71.1](https://github.com/jpe-nix/nix-home/compare/v1.71.0...v1.71.1) (2026-12-24)
 
 
