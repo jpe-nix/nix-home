@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.73.1](https://github.com/jpe-nix/nix-home/compare/v1.73.0...v1.73.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **gh:** let the guard's title pattern hold a quote ([#924](https://github.com/jpe-nix/nix-home/issues/924)) ([3d3ae1e](https://github.com/jpe-nix/nix-home/commit/3d3ae1e0b49aa74d4c87638da427da136355b6ce))
+
 ## [1.73.0](https://github.com/jpe-nix/nix-home/compare/v1.72.0...v1.73.0) (2026-12-25)
 
 
