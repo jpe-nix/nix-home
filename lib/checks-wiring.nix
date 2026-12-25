@@ -39,7 +39,7 @@
         (lib.evalModules {
           specialArgs = {
             inherit pkgs;
-            commitMessagePattern = "^$";
+            commitMessagePattern = ''^"$'';
           };
           modules = [
             ../modules/home-manager/gh

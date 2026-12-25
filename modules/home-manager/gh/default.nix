@@ -31,6 +31,7 @@ let
   # Exported only when the option is set, so an empty option keeps the script's
   # own discovery. `${VAR:-value}` keeps a caller-supplied variable winning.
   judgeExports = lib.concatStrings [
+    "export GH_GUARD_TITLE_PATTERN=${lib.escapeShellArg commitMessagePattern}\n"
     (lib.optionalString (cfg.judgeUrl != "") ''
       export GH_GUARD_JUDGE_URL=''${GH_GUARD_JUDGE_URL:-${lib.escapeShellArg cfg.judgeUrl}}
     '')
@@ -50,7 +51,6 @@ let
     ];
     runtimeEnv = {
       GH_GUARD_DENYLIST_DEFAULT = cfg.identifierFile;
-      GH_GUARD_TITLE_PATTERN = commitMessagePattern;
     };
     text =
       judgeExports
