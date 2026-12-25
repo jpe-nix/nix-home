@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.73.0](https://github.com/jpe-nix/nix-home/compare/v1.72.0...v1.73.0) (2026-12-25)
+
+
+### Features
+
+* **direnv:** link skill groups in repositories without an .envrc ([#925](https://github.com/jpe-nix/nix-home/issues/925)) ([0dece99](https://github.com/jpe-nix/nix-home/commit/0dece993bf14c621d02bc48e4f6e932f7b06adf8))
+
 ## [1.72.0](https://github.com/jpe-nix/nix-home/compare/v1.71.1...v1.72.0) (2026-12-25)
 
 
