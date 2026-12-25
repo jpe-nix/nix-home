@@ -67,6 +67,7 @@
     in
     pkgs.runCommand "check-gh-guard-judge-options" { } ''
       grep -qF ${lib.escapeShellArg urlExport} ${configured}
+      grep -qxF ${lib.escapeShellArg "export GH_GUARD_TITLE_PATTERN='^\"$'"} ${configured}
       grep -qF ${lib.escapeShellArg modelExport} ${configured}
       ! grep -q 'export GH_GUARD_JUDGE_' ${unconfigured}
       touch $out
