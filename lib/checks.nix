@@ -217,15 +217,7 @@ in
       # Frozen home-manager state version — single source (lib/user-defaults.nix).
       stateVersion = (import ./user-defaults.nix).nix.homeManagerStateVersion;
 
-      # Use a pkgs instance with allowUnfree for the module eval check since
-      # the module enables vscode (unfree). On darwin, ps.pandas / ps.markitdown
-      # transitively pull arrow-cpp via pyarrow's ARROW_HOME attribute; arrow-cpp
-      # has meta.broken on darwin in nixpkgs 26.05 — caught by `nix flake check
-      # --all-systems` when evaluating the aarch64-darwin output from a linux
-      # runner. Neither legacy `config.allowBroken = true` nor the new
-      # `config.problems.handlers` mechanism works on the 26.05-darwin branch,
-      # so override `meta.broken = false` via a test-only overlay.
-      # This is test-only; real deployments use their own nixpkgs config.
+      # The module enables vscode (unfree).
       pkgsWithUnfree = import nixpkgs {
         inherit (pkgs.stdenv.hostPlatform) system;
         config.allowUnfree = true;
@@ -259,18 +251,8 @@ in
           }
         ];
       };
-      # Force full evaluation without building — avoids OOM from direnv fish tests
-      # (direnv-2.37.1 is absent from binary cache, its fish test gets SIGKILL'd).
-      # Skip the darwin evaluation: ps.pandas / ps.markitdown transitively pull
-      # arrow-cpp via pyarrow's ARROW_HOME, and arrow-cpp has meta.broken on
-      # darwin in nixpkgs 26.05. Nix laziness ensures hmConfig is not evaluated
-      # on darwin. Linux module-eval already covers the platform-independent
-      # module structure.
-      evalResult =
-        if pkgs.stdenv.isDarwin then
-          "skipped on darwin: arrow-cpp meta.broken in nixpkgs 26.05"
-        else
-          builtins.unsafeDiscardStringContext "${hmConfig.activationPackage}";
+      # Evaluates everything and builds nothing.
+      evalResult = builtins.unsafeDiscardStringContext "${hmConfig.activationPackage}";
     in
     pkgs.writeText "module-eval" evalResult;
 }

@@ -93,7 +93,7 @@ in
       // awsConfig.files
       // linterFiles
       // gitMergeDrivers
-      // lib.optionalAttrs pkgs.stdenv.isDarwin {
+      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
         ".local/bin/d-r" = {
           source = ./zsh/d-r;
           executable = true;
@@ -109,17 +109,19 @@ in
       SOPS_AGE_KEY_FILE = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
       # Workspace roots (GIT_HOME*) come from ./workspace.nix.
     }
-    // lib.optionalAttrs pkgs.stdenv.isDarwin {
+    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
       # Every Mac keeps its HuggingFace cache on a dedicated APFS volume (created
       # by nix-darwin apfs-volumes, identical across hosts) so the CLI, the model
       # server, and disk cleanup all reference one path per machine.
       HF_HOME = "/Volumes/HuggingFace";
     }
-    // lib.optionalAttrs (pkgs.stdenv.isDarwin && config.home-profile.preset == "workstation") {
-      # Workstation-only: local build-cache tuning; a headless server has no
-      # sccache workload.
-      SCCACHE_CACHE_SIZE = "5G";
-    };
+    //
+      lib.optionalAttrs (pkgs.stdenv.hostPlatform.isDarwin && config.home-profile.preset == "workstation")
+        {
+          # Workstation-only: local build-cache tuning; a headless server has no
+          # sccache workload.
+          SCCACHE_CACHE_SIZE = "5G";
+        };
 
     activation =
       (lib.optionalAttrs features.vscode.enable vscodeWritableConfig.activation)
@@ -171,7 +173,7 @@ in
 
         # --- Shell modules ---
         ${lib.optionalString (
-          pkgs.stdenv.isDarwin && features.awsConfig.enable
+          pkgs.stdenv.hostPlatform.isDarwin && features.awsConfig.enable
         ) "source ${awsConfig.initScript}"}
         source ${./zsh/git-functions.zsh}
         source ${./zsh/docker-functions.zsh}

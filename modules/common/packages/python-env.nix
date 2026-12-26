@@ -7,11 +7,7 @@
 # owner is nix-ai's modules/ai-tools.nix (AI agent language servers) — it
 # needs no interpreter on PATH, and a second copy here risks a buildEnv
 # collision if the two repos' nixpkgs revs drift. This repo's flake also
-# exports `grip` as a standalone package (nix run .#grip) via
-# overlays/python-packages.nix + packages/grip.nix.
-#
-# NOTE: python3 cannot be overridden at the overlay level on Darwin because it's
-# used by stdenv bootstrapping. Reference python314 explicitly.
+# exports `grip` as a standalone package (nix run .#grip) via packages/grip.nix.
 
 { pkgs }:
 

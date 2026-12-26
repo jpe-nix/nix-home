@@ -20,7 +20,7 @@
 }:
 
 {
-  services.gpg-agent = lib.mkIf pkgs.stdenv.isDarwin {
+  services.gpg-agent = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     enable = true;
     defaultCacheTtl = 86400;
     maxCacheTtl = 86400;
@@ -29,5 +29,5 @@
   };
 
   # Disable the home-manager launchd agent, which runs gpg-agent --supervised.
-  launchd.agents.gpg-agent.enable = lib.mkIf pkgs.stdenv.isDarwin (lib.mkForce false);
+  launchd.agents.gpg-agent.enable = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (lib.mkForce false);
 }
