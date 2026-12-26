@@ -5,19 +5,10 @@
   description = "Cross-platform home-manager modules (Nix flake)";
 
   inputs = {
-    # Channel branch = intended major-version pin (26.05, stable). Renovate
-    # CANNOT bump this: it updates an input when its ref changes, and a
-    # channel branch's ref never changes. deps-flake-lock.yml relocks the whole
-    # file on a schedule instead, so nixpkgs-unstable — which feeds
-    # overlays/python-packages.nix — moves with it (deps-update-flake.yml only
-    # updates packaged programs, never flake.lock).
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
-    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-
-    home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # The release is chosen in jpe-nix-inputs-pins only.
+    pins.url = "github:jpe-nix/jpe-nix-inputs-pins?ref=v0";
+    nixpkgs.follows = "pins/nixpkgs";
+    home-manager.follows = "pins/home-manager";
 
     # Source-only input: orbstack-kubernetes manifests + deploy scripts that
     # modules/monitoring/monitoring-deploy executes. Pinned via flake.lock so
@@ -58,7 +49,6 @@
     {
       self,
       nixpkgs,
-      nixpkgs-unstable,
       home-manager,
       orbstack-kubernetes,
       homelab-contracts,
@@ -122,9 +112,7 @@
         };
       };
 
-      # Python packages overlay
       overlays.default = nixpkgs.lib.composeManyExtensions [
-        (import ./overlays/python-packages.nix { inherit nixpkgs-unstable; })
         (import ./overlays/merge-json-settings.nix)
         (import ./overlays/install-document-skills-npm-deps.nix)
       ];
