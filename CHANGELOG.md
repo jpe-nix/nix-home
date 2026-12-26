@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.74.0](https://github.com/jpe-nix/nix-home/compare/v1.73.1...v1.74.0) (2026-12-26)
+
+
+### Features
+
+* run on release 26.11 and follow the shared pins ([#931](https://github.com/jpe-nix/nix-home/issues/931)) ([4d04bc0](https://github.com/jpe-nix/nix-home/commit/4d04bc0fc8674aabf121aa446e7cef6c6e347d4c))
+
 ## [1.73.1](https://github.com/jpe-nix/nix-home/compare/v1.73.0...v1.73.1) (2026-12-25)
 
 
