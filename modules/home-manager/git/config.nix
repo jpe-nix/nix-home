@@ -145,11 +145,15 @@
     #
     # pre-commit and pre-push run the repo's .pre-commit-config.yaml. A clone
     # with its own hook file for the event (`pre-commit install`) uses that one.
+    # Git refuses a hook that has the name of an event, hence the prefix.
     hook =
-      lib.genAttrs [ "pre-commit" "pre-push" ] (event: {
-        inherit event;
-        command = "test ! -e .pre-commit-config.yaml || test -e \"$(git rev-parse --git-path hooks/${event})\" || pre-commit hook-impl --config=.pre-commit-config.yaml --hook-type=${event} --hook-dir=/dev/null --";
-      })
+      lib.genAttrs' [ "pre-commit" "pre-push" ] (
+        event:
+        lib.nameValuePair "repo-${event}" {
+          inherit event;
+          command = "test ! -e .pre-commit-config.yaml || test -e \"$(git rev-parse --git-path hooks/${event})\" || pre-commit hook-impl --config=.pre-commit-config.yaml --hook-type=${event} --hook-dir=/dev/null --";
+        }
+      )
       // {
         # The subject regex is the org ruleset's own copy (commitMessagePattern,
         # see the tofu-github input in flake.nix); every other gitlint rule is

@@ -10,7 +10,7 @@
 with pkgs;
 # LibreOffice: CLI soffice for docx/xlsx/pptx → PDF conversion.
 # Not built for aarch64-darwin in nixpkgs — macOS uses the homebrew cask instead.
-lib.optionals pkgs.stdenv.isLinux [
+lib.optionals pkgs.stdenv.hostPlatform.isLinux [
   libreoffice
 ]
 ++ [

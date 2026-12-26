@@ -77,7 +77,6 @@ nix flake init -t github:the-nix-way/dev-templates#go
 - `modules/home-manager/common.nix` -- Shared configuration (zsh, git, direnv, npm, AWS, linters)
 - `modules/home-manager/tmux.nix` -- Tmux configuration
 - `modules/monitoring/` -- Kubernetes monitoring stack
-- `overlays/python-packages.nix` -- Custom Python package overlays
 - `lib/checks.nix` -- Quality check definitions
 
 ## Testing Locally
