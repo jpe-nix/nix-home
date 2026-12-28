@@ -12,10 +12,10 @@
 
   user = {
     name = "jevans";
-    # Renamed account: noreply email must be ...+JacobPEvans-personal@ or commits
+    # Renamed account: noreply email must be ...+JacobPEvans-OG@ or commits
     # built from this standalone fallback fail signature verification (bad_email).
     # On the live machine nix-darwin's user-config.nix overrides this default.
-    email = "20714140+JacobPEvans-personal@users.noreply.github.com";
+    email = "20714140+JacobPEvans-OG@users.noreply.github.com";
     fullName = "JacobPEvans";
   };
 
