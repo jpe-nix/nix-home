@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.75.1](https://github.com/jpe-nix/nix-home/compare/v1.75.0...v1.75.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **identity:** use the current account name in the fallback identity ([#940](https://github.com/jpe-nix/nix-home/issues/940)) ([d8193a4](https://github.com/jpe-nix/nix-home/commit/d8193a4457c9a351ac8371834a2cc7a760073f83))
+
 ## [1.75.0](https://github.com/jpe-nix/nix-home/compare/v1.74.0...v1.75.0) (2026-12-28)
 
 
