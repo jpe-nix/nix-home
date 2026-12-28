@@ -119,6 +119,8 @@ pkgs.runCommand "git-hooks"
     commit BAD-opentofu-pre-push
     refuses push opentofu
 
+    PATH=${pkgs.writeShellScriptBin "pre-commit" "exit 1"}/bin:$PATH commit other-pre-commit-on-path
+
     touch "$HOME/offline"
     if commit offline; then echo "accepted without the shared checks"; exit 1; fi
     grep '^Refused: the checks that CI runs could not be fetched' "$HOME/log"

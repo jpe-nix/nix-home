@@ -68,7 +68,7 @@
                   event:
                   lib.nameValuePair "${name}-${event}" {
                     inherit event;
-                    command = "SHARED_CHECKS=$(nix eval --impure --raw --expr '(builtins.fetchTree \"${source}\").outPath' </dev/null) || { echo 'Refused: the checks that CI runs could not be fetched from ${source}, and no earlier copy is here. Connect to the network and try again.' >&2; exit 1; }; export SHARED_CHECKS; pre-commit hook-impl --config=\"$SHARED_CHECKS/precommit/${name}.yaml\" --hook-type=${event} --hook-dir=/dev/null --";
+                    command = "SHARED_CHECKS=$(nix eval --impure --raw --expr '(builtins.fetchTree \"${source}\").outPath' </dev/null) || { echo 'Refused: the checks that CI runs could not be fetched from ${source}, and no earlier copy is here. Connect to the network and try again.' >&2; exit 1; }; export SHARED_CHECKS; ${pkgs.pre-commit}/bin/pre-commit hook-impl --config=\"$SHARED_CHECKS/precommit/${name}.yaml\" --hook-type=${event} --hook-dir=/dev/null --";
                   }
                 ) events
               );
@@ -145,13 +145,15 @@
     #
     # pre-commit and pre-push run the repo's .pre-commit-config.yaml. A clone
     # with its own hook file for the event (`pre-commit install`) uses that one.
+    # The absolute path keeps a dev shell whose `pre-commit` is prek out: prek
+    # refuses /dev/null as the hook directory.
     # Git refuses a hook that has the name of an event, hence the prefix.
     hook =
       lib.genAttrs' [ "pre-commit" "pre-push" ] (
         event:
         lib.nameValuePair "repo-${event}" {
           inherit event;
-          command = "test ! -e .pre-commit-config.yaml || test -e \"$(git rev-parse --git-path hooks/${event})\" || pre-commit hook-impl --config=.pre-commit-config.yaml --hook-type=${event} --hook-dir=/dev/null --";
+          command = "test ! -e .pre-commit-config.yaml || test -e \"$(git rev-parse --git-path hooks/${event})\" || ${pkgs.pre-commit}/bin/pre-commit hook-impl --config=.pre-commit-config.yaml --hook-type=${event} --hook-dir=/dev/null --";
         }
       )
       // {
