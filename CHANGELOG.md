@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.75.0](https://github.com/jpe-nix/nix-home/compare/v1.74.0...v1.75.0) (2026-12-28)
+
+
+### Features
+
+* **claude:** count the prompt-cache tokens that are written again ([#936](https://github.com/jpe-nix/nix-home/issues/936)) ([1e1d69d](https://github.com/jpe-nix/nix-home/commit/1e1d69d1a461dd688d706d0dfc8a297f021eef3d))
+
+
+### Bug Fixes
+
+* **flake:** declare only the systems that Nixpkgs 26.11 supports ([#938](https://github.com/jpe-nix/nix-home/issues/938)) ([ce165d9](https://github.com/jpe-nix/nix-home/commit/ce165d9875fe81df764a26dd26737d80ccb3b2a1))
+* **git:** run the packaged pre-commit in the git hooks ([#934](https://github.com/jpe-nix/nix-home/issues/934)) ([5763752](https://github.com/jpe-nix/nix-home/commit/57637520ba3500abe3827a90b0a978716340d720))
+
 ## [1.74.0](https://github.com/jpe-nix/nix-home/compare/v1.73.1...v1.74.0) (2026-12-26)
 
 
