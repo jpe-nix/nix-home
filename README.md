@@ -28,7 +28,7 @@ Prerequisites:
 
 - [Nix](https://nixos.org/) (Determinate Nix installer recommended)
 - [home-manager](https://github.com/nix-community/home-manager)
-- Compatible platforms: `aarch64-darwin`, `x86_64-darwin`, `x86_64-linux`, `aarch64-linux`
+- Compatible platforms: `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`
 
 Add to your Nix flake:
 

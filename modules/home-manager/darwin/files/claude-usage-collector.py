@@ -64,6 +64,7 @@ HOST = socket.gethostname().split(".")[0]
 METRICS = {
     "claude_jsonl_cache_creation_tokens_total": "Cache-creation input tokens, split by ephemeral TTL",
     "claude_jsonl_cache_read_tokens_total": "Cache-read input tokens",
+    "claude_jsonl_cache_waste_tokens_total": "Cache-creation input tokens wasted by compaction, expiry, or prefix change",
     "claude_jsonl_input_tokens_total": "Uncached input tokens",
     "claude_jsonl_output_tokens_total": "Output tokens",
     "claude_jsonl_thinking_tokens_total": "Thinking tokens (subset of output)",
@@ -91,6 +92,7 @@ UNPRICED_METRIC = "claude_jsonl_cost_unpriced_messages_total"
 TOOL_RESULT_METRIC = "claude_jsonl_tool_result_tokens_total"
 PAUSE_METRIC = "claude_jsonl_turn_pause_total"
 SUBAGENT_METRIC = "claude_jsonl_subagents_total"
+CACHE_WASTE_METRIC = "claude_jsonl_cache_waste_tokens_total"
 
 _TIME_FMT = "%Y-%m-%dT%H:%M:%S"
 
@@ -243,9 +245,10 @@ def _message_key(rec: dict, msg: dict) -> list | None:
 
 def scan_file(path: pathlib.Path, offset: int, bump, set_gauge=lambda *_args: None,
               prices: dict | None = None, last_ts: float | None = None,
-              last_key: list | None = None) -> tuple[int, float | None, list | None]:
+              last_key: list | None = None,
+              cache_state: dict | None = None) -> tuple[int, float | None, list | None, dict]:
     """Fold new records from `path` into `bump`. Returns (new offset, new last_ts,
-    new last_key).
+    new last_key, and updated cache state).
 
     `set_gauge(labels, value, timestamp)` receives the per-kind injected bytes
     once the first request of a file is seen; a file scanned from its start is
@@ -261,6 +264,8 @@ def scan_file(path: pathlib.Path, offset: int, bump, set_gauge=lambda *_args: No
     `last_key` is the identity of the last message counted from this file
     (see _message_key), persisted per path so a message whose lines straddle two
     runs is still counted once.
+
+    `cache_state` tracks the prior request and compaction state per transcript.
     """
     kind = "subagent" if path.parent.name == "subagents" else "main"
     size = path.stat().st_size
@@ -268,6 +273,9 @@ def scan_file(path: pathlib.Path, offset: int, bump, set_gauge=lambda *_args: No
         offset = 0
         last_ts = None
         last_key = None
+        cache_state = {}
+    cache_state = dict(cache_state or {})
+    cache_state.setdefault("request_seen", offset > 0)
     pre: dict[str, int] | None = {} if offset == 0 else None
     subagent_uncounted = offset == 0 and kind == "subagent"
     # tool_use_id -> tool name, so a later tool_result can be attributed. Reset
@@ -321,6 +329,22 @@ def scan_file(path: pathlib.Path, offset: int, bump, set_gauge=lambda *_args: No
                     pre[att_kind] = pre.get(att_kind, 0) + att_bytes
                 continue
 
+            if rec.get("subtype") == "compact_boundary":
+                if rec.get("timestamp"):
+                    compact_ts = _parse_ts(rec["timestamp"])
+                    after_compaction = cache_state.pop("first_after_compaction", None)
+                    if compact_ts is not None and after_compaction is not None:
+                        request_ts = after_compaction.get("timestamp")
+                        gap = compact_ts - request_ts if request_ts is not None else None
+                        if gap is not None and 0 <= gap < 600:
+                            bump(
+                                CACHE_WASTE_METRIC,
+                                (after_compaction["repo"], kind, path.stem, "compacted_under_10m"),
+                                after_compaction.get("cache_creation_tokens", 0),
+                            )
+                    cache_state["compaction_pending"] = True
+                continue
+
             msg = rec.get("message") or {}
             usage = msg.get("usage")
             if not usage:
@@ -355,6 +379,33 @@ def scan_file(path: pathlib.Path, offset: int, bump, set_gauge=lambda *_args: No
             cache_read = usage.get("cache_read_input_tokens", 0)
             input_tok = usage.get("input_tokens", 0)
             output_tok = usage.get("output_tokens", 0)
+            cache_creation_tokens = usage.get("cache_creation_input_tokens")
+            if cache_creation_tokens is None:
+                cache_creation_tokens = cache_5m + cache_1h
+            if cache_state.get("compaction_pending"):
+                cache_state["compaction_pending"] = False
+                if cache_state["request_seen"]:
+                    cache_state["first_after_compaction"] = {
+                        "timestamp": now,
+                        "cache_creation_tokens": cache_creation_tokens,
+                        "repo": repo_of(rec),
+                    }
+            else:
+                previous_context = cache_state.get("previous_context")
+                previous_ts = cache_state.get("previous_request_ts")
+                if (now is not None and previous_ts is not None
+                        and previous_context is not None):
+                    gap = now - previous_ts
+                    if gap >= 0 and cache_read * 2 < previous_context:
+                        reason = "expired_over_1h" if gap > 3600 else "prefix_changed"
+                        bump(
+                            CACHE_WASTE_METRIC,
+                            (repo_of(rec), kind, path.stem, reason),
+                            cache_creation_tokens,
+                        )
+            cache_state["previous_context"] = cache_read + cache_creation_tokens + input_tok
+            cache_state["previous_request_ts"] = now
+            cache_state["request_seen"] = True
             bump("claude_jsonl_cache_creation_tokens_total", labels + ("5m",), cache_5m)
             bump("claude_jsonl_cache_creation_tokens_total", labels + ("1h",), cache_1h)
             bump("claude_jsonl_cache_read_tokens_total", labels, cache_read)
@@ -374,7 +425,7 @@ def scan_file(path: pathlib.Path, offset: int, bump, set_gauge=lambda *_args: No
                         price, input_tok, output_tok, cache_read, cache_5m, cache_1h))
                 else:
                     bump(UNPRICED_METRIC, (labels[0],), 1)
-    return offset, last_ts, last_key
+    return offset, last_ts, last_key, cache_state
 
 
 def collect(projects: pathlib.Path, state: dict, prices: dict | None = None) -> dict:
@@ -401,20 +452,23 @@ def collect(projects: pathlib.Path, state: dict, prices: dict | None = None) -> 
     offsets = dict(state.get("offsets", {}))
     last_ts_by_path = dict(state.get("last_ts", {}))
     last_key_by_path = dict(state.get("last_key", {}))
+    cache_states = dict(state.get("cache_states", {}))
     for path in projects.rglob("*.jsonl"):
         sp = str(path)
         try:
-            new_offset, new_last_ts, new_last_key = scan_file(
+            new_offset, new_last_ts, new_last_key, new_cache_state = scan_file(
                 path, offsets.get(sp, 0), bump, set_gauge, prices,
-                last_ts_by_path.get(sp), last_key_by_path.get(sp))
+                last_ts_by_path.get(sp), last_key_by_path.get(sp), cache_states.get(sp))
         except OSError:
             continue
         offsets[sp] = new_offset
         if new_last_ts is not None:
             last_ts_by_path[sp] = new_last_ts
         last_key_by_path[sp] = new_last_key
+        cache_states[sp] = new_cache_state
     return {"offsets": offsets, "totals": totals, "gauges": gauges,
-            "last_ts": last_ts_by_path, "last_key": last_key_by_path}
+            "last_ts": last_ts_by_path, "last_key": last_key_by_path,
+            "cache_states": cache_states}
 
 
 def escape(v: str) -> str:
@@ -446,6 +500,8 @@ def render(totals: dict, gauges: dict | None = None) -> str:
                 names = ["agent", "bucket"]
             elif metric == SUBAGENT_METRIC:
                 names = ["repo"]
+            elif metric == CACHE_WASTE_METRIC:
+                names = ["repo", "agent", "session", "reason"]
             else:
                 names = ["model", "repo", "agent", "ttl"][: len(labels)]
             pairs = list(zip(names, labels))
@@ -793,6 +849,96 @@ def selfcheck() -> None:
         (dd_noid / "s.jsonl").write_text(plain + "\n" + plain + "\n" + plain + "\n")
         noid = collect(dd_noid, {"offsets": {}, "totals": {}})
         assert counts(noid) == (3, 21, 300, 0), counts(noid)
+
+        def waste_request(ts, cache_read, cache_creation, input_tok, message_id):
+            request = json.loads(rec("opus", dd_cwd, 0, 0, 1, 0))
+            request["timestamp"] = ts
+            request["message"]["id"] = message_id
+            request["message"]["usage"] = {
+                "input_tokens": input_tok,
+                "cache_read_input_tokens": cache_read,
+                "cache_creation_input_tokens": cache_creation,
+            }
+            request["requestId"] = f"req-{message_id}"
+            return json.dumps(request)
+
+        def compact(ts):
+            return json.dumps({"subtype": "compact_boundary", "timestamp": ts})
+
+        compacted_request = waste_request(
+            "2026-01-01T00:01:00Z", 10, 23, 90, "compacted")
+        waste_cases = [
+            ("compacted_under_10m", [
+                waste_request("2026-01-01T00:00:00Z", 0, 7, 100, "first"),
+                compact("2026-01-01T00:00:10Z"),
+                compacted_request,
+                compacted_request,
+                compact("2026-01-01T00:10:59Z"),
+            ], 23),
+            ("expired_over_1h", [
+                waste_request("2026-01-01T00:00:00Z", 0, 0, 1000, "before-expiry"),
+                waste_request("2026-01-01T01:00:01Z", 499, 17, 100, "after-expiry"),
+            ], 17),
+            ("prefix_changed", [
+                waste_request("2026-01-01T00:00:00Z", 0, 0, 1000, "before-prefix"),
+                waste_request("2026-01-01T01:00:00Z", 499, 19, 100, "after-prefix"),
+            ], 19),
+            (None, [
+                compact("2026-01-01T00:00:00Z"),
+                waste_request("2026-01-01T00:00:10Z", 0, 0, 1000, "first-no-waste"),
+                compact("2026-01-01T00:01:00Z"),
+                waste_request("2026-01-01T00:02:00Z", 10, 5, 985, "at-six-hundred"),
+                compact("2026-01-01T00:12:00Z"),
+                waste_request("2026-01-01T00:12:10Z", 0, 0, 1000, "after-boundary"),
+                waste_request("2026-01-01T01:12:10Z", 500, 21, 100, "half-context"),
+            ], 0),
+        ]
+        for index, (reason, records, expected_tokens) in enumerate(waste_cases):
+            waste_dir = root / f"cache-waste-{index}"
+            waste_dir.mkdir()
+            transcript = waste_dir / f"session-{index}.jsonl"
+            transcript.write_text("\n".join(records) + "\n")
+            waste_state = collect(waste_dir, {"offsets": {}, "totals": {}})
+            waste_series = [
+                (key, value) for key, value in waste_state["totals"].items()
+                if key.startswith(CACHE_WASTE_METRIC + "\x00")
+            ]
+            assert sum(value for _, value in waste_series) == expected_tokens, waste_series
+            if reason:
+                expected_key = (CACHE_WASTE_METRIC + "\x00demo\x00main\x00"
+                                + transcript.stem + "\x00" + reason)
+                assert waste_series == [(expected_key, expected_tokens)], waste_series
+                expected_line = (
+                    f'{CACHE_WASTE_METRIC}{{repo="demo",agent="main",'
+                    f'session="{transcript.stem}",reason="{reason}",host="{HOST}"}} '
+                    f"{expected_tokens}"
+                )
+                body = render(waste_state["totals"])
+                assert f"# TYPE {CACHE_WASTE_METRIC} counter" in body
+                assert expected_line in body, expected_line
+            else:
+                assert not waste_series, waste_series
+
+        split_dir = root / "cache-waste-split"
+        split_dir.mkdir()
+        split_file = split_dir / "session-split.jsonl"
+        split_file.write_text("\n".join([
+            waste_request("2026-01-01T00:00:00Z", 0, 0, 100, "split-first"),
+            compact("2026-01-01T00:00:10Z"),
+            waste_request("2026-01-01T00:01:00Z", 10, 31, 90, "split-compacted"),
+        ]) + "\n")
+        split_run1 = collect(split_dir, {"offsets": {}, "totals": {}})
+        assert not any(key.startswith(CACHE_WASTE_METRIC + "\x00")
+                       for key in split_run1["totals"])
+        with split_file.open("a") as fh:
+            fh.write(compact("2026-01-01T00:10:59Z") + "\n")
+        split_run2 = collect(split_dir, split_run1)
+        split_key = (CACHE_WASTE_METRIC + "\x00demo\x00main\x00session-split"
+                     "\x00compacted_under_10m")
+        assert split_run2["totals"].get(split_key) == 31
+        split_run3 = collect(split_dir, split_run2)
+        assert split_run3["totals"] == split_run2["totals"]
+
     print("selfcheck OK")
 
 
