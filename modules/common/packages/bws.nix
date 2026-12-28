@@ -3,7 +3,7 @@
 # This intentionally does not use `pkgs.bws`. nixpkgs builds BWS from its Rust
 # source and runs its upstream test graph, which added 7–13 minutes to every
 # cold Home Manager activation build. Bitwarden publishes verified native
-# archives for all four supported systems, so downloading the pinned release is
+# archives for all supported systems, so downloading the pinned release is
 # the smallest reproducible package that preserves the `bws` command without a
 # local Rust rebuild. Do not switch this back to nixpkgs or raise CI timeouts:
 # fix a genuine source/build regression instead.
@@ -19,10 +19,6 @@ let
     aarch64-darwin = {
       target = "aarch64-apple-darwin";
       hash = "sha256-nLHBxuYWTYOy4zmIO6ArTLs3GIzppISxzoJJRDFj4GY=";
-    };
-    x86_64-darwin = {
-      target = "x86_64-apple-darwin";
-      hash = "sha256-b2JrOXE2iQKvG5hHwCeRobRmaWnXVh4gR2gc3teZdTc=";
     };
     aarch64-linux = {
       target = "aarch64-unknown-linux-gnu";
