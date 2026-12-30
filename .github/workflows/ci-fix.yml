@@ -22,12 +22,10 @@ permissions: {}
 
 jobs:
   fix:
+    # The scopes that the called workflow's job requests.
     permissions:
-      actions: read
-      contents: write
+      contents: read
       id-token: write
-      issues: write
-      pull-requests: write
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'failure' &&
