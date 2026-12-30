@@ -70,6 +70,7 @@ with pkgs;
 
   # Documentation
   lychee # Link checker — kept global: consumed by downstream repo pre-commit hooks (`language: system`)
+  gitleaks # Credential and address scan — kept global: the shared pre-push checks call it (`language: system`)
   markdownlint-cli2 # Markdown linter (README, docs exist everywhere)
 
   # Nix (2025 official tooling)
