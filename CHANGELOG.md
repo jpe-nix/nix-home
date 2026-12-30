@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.76.0](https://github.com/jpe-nix/nix-home/compare/v1.75.1...v1.76.0) (2026-12-30)
+
+
+### Features
+
+* **packages:** install gitleaks for the shared push checks ([#945](https://github.com/jpe-nix/nix-home/issues/945)) ([480055e](https://github.com/jpe-nix/nix-home/commit/480055e0c367a6fbd82a5dc06ec33a6120d4af3a))
+
 ## [1.75.1](https://github.com/jpe-nix/nix-home/compare/v1.75.0...v1.75.1) (2026-12-28)
 
 
