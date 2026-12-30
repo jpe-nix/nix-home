@@ -28,7 +28,10 @@ jobs:
       id-token: write
       issues: write
       pull-requests: write
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'failure'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'failure' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     uses: JacobPEvans/.github-ai/.github/workflows/cc-ci-fix.yml@v4
     with:
       runner_label: review
