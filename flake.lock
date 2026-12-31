@@ -249,14 +249,14 @@
         "lastModified": 1797804726,
         "narHash": "sha256-ID2PIspoeaDtajZJV/kxONnVzJvAGGDdke38bgLnq+Y=",
         "owner": "JacobPEvans",
-        "repo": "tofu-github",
+        "repo": "tf-github",
         "rev": "f2fe85f06d8748e0de1b267a94f1b4dbcc181437",
         "type": "github"
       },
       "original": {
         "owner": "JacobPEvans",
         "ref": "v1",
-        "repo": "tofu-github",
+        "repo": "tf-github",
         "type": "github"
       }
     }
