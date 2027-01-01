@@ -58,20 +58,31 @@
           events,
           repos,
         }:
+        let
+          fetch = "SHARED_CHECKS=$(nix eval --impure --raw --expr '(builtins.fetchTree \"${source}\").outPath' </dev/null) || { echo 'Refused: the checks that CI runs could not be fetched from ${source}, and no earlier copy is here. Connect to the network and try again.' >&2; exit 1; }; export SHARED_CHECKS; ";
+        in
         lib.mapCartesianProduct
           (
             { host, repo }:
             {
               condition = "hasconfig:remote.*.url:${host}${repo}";
-              contents.hook = lib.listToAttrs (
-                map (
-                  event:
-                  lib.nameValuePair "${name}-${event}" {
-                    inherit event;
-                    command = "SHARED_CHECKS=$(nix eval --impure --raw --expr '(builtins.fetchTree \"${source}\").outPath' </dev/null) || { echo 'Refused: the checks that CI runs could not be fetched from ${source}, and no earlier copy is here. Connect to the network and try again.' >&2; exit 1; }; export SHARED_CHECKS; ${pkgs.pre-commit}/bin/pre-commit hook-impl --config=\"$SHARED_CHECKS/precommit/${name}.yaml\" --hook-type=${event} --hook-dir=/dev/null --";
-                  }
-                ) events
-              );
+              contents.hook =
+                lib.listToAttrs (
+                  map (
+                    event:
+                    lib.nameValuePair "${name}-${event}" {
+                      inherit event;
+                      command = "${fetch}${pkgs.pre-commit}/bin/pre-commit hook-impl --config=\"$SHARED_CHECKS/precommit/${name}.yaml\" --hook-type=${event} --hook-dir=/dev/null --";
+                    }
+                  ) events
+                )
+                # pre-commit hands a hook the first pushed ref only; Git gives its own hooks every one.
+                // lib.optionalAttrs (name == "shared") {
+                  push-disclosure = {
+                    event = "pre-push";
+                    command = "${fetch}bash \"$SHARED_CHECKS/scripts/disclosure-push-scan.sh\"";
+                  };
+                };
             }
           )
           {
