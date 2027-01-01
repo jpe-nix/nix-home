@@ -38,6 +38,10 @@ let
           pkgs.writeText name (builtins.toJSON (checksFor "${name}-"))
         )
       )
+      // {
+        "scripts/disclosure-push-scan.sh" =
+          pkgs.writeText "disclosure-push-scan.sh" "test $# = 2 && ! grep BAD-ref";
+      }
     )
   }";
   gitconfig = lib.generators.toGitINI (
@@ -112,6 +116,9 @@ pkgs.runCommand "git-hooks"
     refuses push shared
     commit BAD-pre-push
     refuses push own
+    commit fixed
+    if git push origin HEAD:refs/heads/first HEAD:refs/heads/BAD-ref; then echo "accepted a bad second ref"; exit 1; fi
+    git push origin HEAD:refs/heads/first HEAD:refs/heads/second
     git remote set-url github git@github.com:jpe-ansible/example.git
     commit BAD-ansible-pre-push
     refuses push ansible
