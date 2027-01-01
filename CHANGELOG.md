@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.77.0](https://github.com/jpe-nix/nix-home/compare/v1.76.0...v1.77.0) (2027-01-01)
+
+
+### Features
+
+* **git:** check every ref of a push for private data ([#953](https://github.com/jpe-nix/nix-home/issues/953)) ([db96780](https://github.com/jpe-nix/nix-home/commit/db96780702dfb0dfa0d48be75dba7f564073577d))
+
 ## [1.76.0](https://github.com/jpe-nix/nix-home/compare/v1.75.1...v1.76.0) (2026-12-30)
 
 

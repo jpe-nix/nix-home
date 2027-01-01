@@ -69,11 +69,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798160765,
-        "narHash": "sha256-Ia0KRrNCALdWoFmp21lQ78d2/JqF9dojpa7qZbEtmiM=",
+        "lastModified": 1798664063,
+        "narHash": "sha256-MarND8awJWfPg2ZPnHMRvxP2YsedBV1iWp8bxyJsPKw=",
         "owner": "jpe-ansible",
         "repo": "homelab-contracts",
-        "rev": "51c6c95d8b4808076778e74b528fa0827a5a134a",
+        "rev": "4a903ea023241a34bcb17ec6e8ab432bd1e4bb55",
         "type": "github"
       },
       "original": {
@@ -86,11 +86,11 @@
     "nix-ai": {
       "flake": false,
       "locked": {
-        "lastModified": 1798160698,
-        "narHash": "sha256-ZxQTJZYtAkXdFMWDYiwGpHUoHCLp61VbbTX8XRKCNtY=",
+        "lastModified": 1798743990,
+        "narHash": "sha256-n7PTGpXDI9NU9YrmiNenRS/WJpSbqjJklPV8WKgDrMY=",
         "owner": "jpe-nix",
         "repo": "nix-ai",
-        "rev": "c115bafd57f6b8da169964911fb697d635947388",
+        "rev": "66d6afd9faf45835dddd8a7aab2b5f72c4638901",
         "type": "github"
       },
       "original": {
@@ -249,14 +249,14 @@
         "lastModified": 1797804726,
         "narHash": "sha256-ID2PIspoeaDtajZJV/kxONnVzJvAGGDdke38bgLnq+Y=",
         "owner": "JacobPEvans",
-        "repo": "tofu-github",
+        "repo": "tf-github",
         "rev": "f2fe85f06d8748e0de1b267a94f1b4dbcc181437",
         "type": "github"
       },
       "original": {
         "owner": "JacobPEvans",
         "ref": "v1",
-        "repo": "tofu-github",
+        "repo": "tf-github",
         "type": "github"
       }
     }
